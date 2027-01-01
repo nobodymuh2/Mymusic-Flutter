@@ -30,6 +30,11 @@ jobs:
           flutter create --org com.muhammadjon --project-name mymusic .
           mv main_backup.dart lib/main.dart
 
+      - name: Add storage and audio permissions to AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>' "$MANIFEST"
+
       - name: Get packages
         run: flutter pub get
 
@@ -43,11 +48,11 @@ jobs:
             sed -i '/android {/a \    namespace "com.lucasjosino.on_audio_query"\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = "17"\n    }' "$GRADLE_FILE"
           fi
 
-      - name: Build Debug APK
-        run: flutter build apk --debug
+      - name: Build lightweight Release APK
+        run: flutter build apk --release --split-per-abi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyMusic-Real-APK
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: MyMusic-Light-APK
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
