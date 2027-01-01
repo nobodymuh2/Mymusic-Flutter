@@ -33,10 +33,13 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
-      - name: Fix on_audio_query namespace and JVM target
+      - name: Fix on_audio_query namespace, JVM target and compileSdk
         run: |
           GRADLE_FILE=$(find /home/runner/.pub-cache -name "build.gradle" | grep "on_audio_query_android" | head -n 1)
           if [ -n "$GRADLE_FILE" ]; then
+            sed -i 's/compileSdkVersion 33/compileSdkVersion 34/g' "$GRADLE_FILE"
+            sed -i 's/compileSdk = 33/compileSdk = 34/g' "$GRADLE_FILE"
+            sed -i 's/compileSdk 33/compileSdk 34/g' "$GRADLE_FILE"
             sed -i '/android {/a \    namespace "com.lucasjosino.on_audio_query"\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = "17"\n    }' "$GRADLE_FILE"
           fi
 
