@@ -24,8 +24,11 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Generate Android project files
-        run: flutter create --org com.muhammadjon --project-name mymusic .
+      - name: Backup lib/main.dart and generate Android project
+        run: |
+          cp lib/main.dart main_backup.dart
+          flutter create --org com.muhammadjon --project-name mymusic .
+          mv main_backup.dart lib/main.dart
 
       - name: Get packages
         run: flutter pub get
